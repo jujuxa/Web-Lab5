@@ -69,7 +69,7 @@
 </div>
 
 <script>
-  const { createApp, ref, defineComponent } = Vue
+  const { createApp, ref, defineComponent, computed, watch, onMounted, onUnmounted } = Vue
 
   // Задание 1
   const Task1 = defineComponent({
@@ -123,10 +123,79 @@
     `
   })
 
+  // Задание 5
+  const Task5 = defineComponent({
+    setup() {
+      const name = ref('')
+      const age = ref('')
+      const people = ref([])
+
+      function add() {
+        people.value.push({ id: people.value.length + 1, name: name.value, age: age.value })
+        name.value = ''
+        age.value = ''
+      }
+      return { name, age, people, add }
+    },
+    template: `
+      <form @submit.prevent="add">
+        <label>Имя <input v-model="name" required></label>
+        <label>Возраст <input type="number" v-model.number="age" required></label>
+        <button>Добавить</button>
+      </form>
+      <ul>
+        <li v-for="person in people" :key="person.id">{{ person.name }}, {{ person.age }}</li>
+      </ul>
+    `
+  })
+
+  // Задание 6
+  const Task6 = defineComponent({
+    setup() {
+      const number = ref(2)
+      const square = computed(() => number.value ** 2)
+      const cube = computed(() => number.value ** 3)
+      return { number, square, cube }
+    },
+    template: `
+      <label>Введите число <input type="number" v-model.number="number"></label>
+      <p>Число: {{ number }}</p>
+      <p>Квадрат: {{ square }}</p>
+      <p>Куб: {{ cube }}</p>
+    `
+  })
+
+  // Задание 7
+  const Task7 = defineComponent({
+    setup() {
+      const time = ref(new Date())
+      let timer
+      onMounted(() => {
+        timer = setInterval(() => time.value = new Date(), 1000)
+      })
+      onUnmounted(() => clearInterval(timer))
+
+      watch(time, value => console.log(value.toLocaleTimeString()))
+
+      const greeting = computed(() => {
+        const hour = time.value.getHours()
+        if (hour < 6) return 'Доброй ночи'
+        if (hour < 12) return 'Доброе утро'
+        if (hour < 18) return 'Добрый день'
+        return 'Добрый вечер'
+      })
+      return { time, greeting }
+    },
+    template: `
+      <p>{{ greeting }}!</p>
+      <p>{{ time.toLocaleTimeString() }}</p>
+    `
+  })
+
   createApp({
     setup() {
       const currentTab = ref(0)
-      const tabs = [Task1, Task2, Task3, Task4]
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
       return { currentTab, tabs }
     }
   }).mount('#app')
